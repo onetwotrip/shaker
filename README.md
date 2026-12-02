@@ -3,10 +3,12 @@
 ## Application config file
 ```
 ---
-slack:
+loop:
   enabled: true
-  channel: cron
+  url: https://loop.example.com
   token: secret-token
+  team: team-id
+  channel: cron
 jobs:
   http:
     dir: "dist/jobs"
@@ -28,7 +30,7 @@ users:
     password: secret
 ```
 
-* slack - slack configuration
+* loop - notifications to Loop (Mattermost) via REST API: bot token, team id and channel name
 * jobs - http or redis pubsub "publish" jobs
 * redis.storages.default - redis for destributed locks
 * redis.storages.pubsub - redis for publish to pubsub jobs

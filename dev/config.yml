@@ -1,8 +1,10 @@
 ---
-slack:
+loop:
   enabled: false
-  channel: cron
+  url: https://loop.example.com
   token: secret-token
+  team: team-id
+  channel: cron
 jobs:
   http:
     dir: "dev/http"

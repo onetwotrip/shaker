@@ -31,9 +31,9 @@ func (s *Shaker) Init() {
 		s.Log().Fatal(err)
 	}
 
-	if s.isSlackEnabled() {
-		s.createSlackConnection()
-		slackSendInfoMessage(s.connectors.slackConfig, "Shaker service", "Started", "", 0)
+	if s.isLoopEnabled() {
+		s.createLoopConnection()
+		loopSendInfoMessage(s.connectors.loop, "Shaker service", "Started", "", 0)
 	}
 
 	s.createRedisConnections()
@@ -80,7 +80,7 @@ func (s *Shaker) watchJobs() {
 			case event := <-watcher.Events:
 				if event.Op&fsnotify.Create == fsnotify.Create {
 					s.getCronList()
-					slackSendInfoMessage(s.connectors.slackConfig, "Configuration", "Apply", "", 0)
+					loopSendInfoMessage(s.connectors.loop, "Configuration", "Apply", "", 0)
 				}
 			case err := <-watcher.Errors:
 				s.Log().Errorf("error: %s", err)
