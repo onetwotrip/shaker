@@ -7,7 +7,6 @@ import (
 
 	lock "github.com/bsm/redis-lock"
 	"github.com/go-redis/redis"
-	"github.com/nlopes/slack"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -18,7 +17,7 @@ type Shaker struct {
 	config     config
 	connectors struct {
 		redisStorages map[string]*redis.Client
-		slackConfig   slackConfig
+		loop          *loopClient
 	}
 	jobs      []RunJob
 	stopCh    chan struct{}
@@ -47,11 +46,13 @@ type config struct {
 			} `json:"pubsub"`
 		} `json:"redis"`
 	} `json:"storage"`
-	Slack struct {
+	Loop struct {
 		Enabled bool   `json:"enabled"`
-		Channel string `json:"channel"`
+		URL     string `json:"url"`
 		Token   string `json:"token"`
-	} `json:"slack"`
+		Team    string `json:"team"`
+		Channel string `json:"channel"`
+	} `json:"loop"`
 	Jobs struct {
 		HTTP struct {
 			Dir string `json:"dir"`
@@ -117,7 +118,7 @@ type request struct {
 type clients struct {
 	redisClient  string
 	redisStorage *redis.Client
-	slackClient  slackConfig
+	loop         *loopClient
 }
 
 type RunJob struct {
@@ -126,10 +127,4 @@ type RunJob struct {
 
 	request request
 	clients *clients
-}
-
-type slackConfig struct {
-	enabled bool
-	client  *slack.Client
-	channel string
 }

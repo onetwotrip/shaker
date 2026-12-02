@@ -54,7 +54,7 @@ func makeHTTP(e RunJob) {
 	resp, err := cli.Do(req)
 	if err != nil {
 		e.log.Error(err)
-		slackSendErrorMessage(e.clients.slackClient, e.request.name, err.Error(), e.request.url, 0)
+		loopSendErrorMessage(e.clients.loop, e.request.name, err.Error(), e.request.url, 0)
 		return
 	}
 	defer resp.Body.Close()
@@ -62,7 +62,7 @@ func makeHTTP(e RunJob) {
 	body, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
 		e.log.Error(err)
-		slackSendErrorMessage(e.clients.slackClient, e.request.name, err.Error(), e.request.url, elapsed)
+		loopSendErrorMessage(e.clients.loop, e.request.name, err.Error(), e.request.url, elapsed)
 		return
 	}
 	e.log = log.WithFields(log.Fields{
@@ -88,19 +88,19 @@ func checkResponseStatusCode(e RunJob, code int, elapsed float64) {
 	message := fmt.Sprintf("Response code: %d", code)
 
 	if code > 299 && code < 400 {
-		slackSendWarningMessage(e.clients.slackClient, e.request.name, message, e.request.url, elapsed)
+		loopSendWarningMessage(e.clients.loop, e.request.name, message, e.request.url, elapsed)
 	}
 
 	if code > 399 && code < 500 {
-		slackSendWarningMessage(e.clients.slackClient, e.request.name, message, e.request.url, elapsed)
+		loopSendWarningMessage(e.clients.loop, e.request.name, message, e.request.url, elapsed)
 	}
 	if code > 499 {
-		slackSendErrorMessage(e.clients.slackClient, e.request.url, message, e.request.url, elapsed)
+		loopSendErrorMessage(e.clients.loop, e.request.name, message, e.request.url, elapsed)
 	}
 }
 
 func checkResponseBody(e RunJob, body string, elapsed float64) {
 	if strings.Contains(body, "<script") {
-		slackSendWarningMessage(e.clients.slackClient, e.request.name, "HTML in Response", e.request.url, elapsed)
+		loopSendWarningMessage(e.clients.loop, e.request.name, "HTML in Response", e.request.url, elapsed)
 	}
 }

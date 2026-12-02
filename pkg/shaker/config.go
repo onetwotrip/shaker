@@ -184,7 +184,7 @@ func (s *Shaker) loadJobs(jobs jobs, jobFile string) {
 		//Creating Clients
 		clients := &clients{
 			redisStorage: s.connectors.redisStorages[findRedisType(job.Method)],
-			slackClient:  s.connectors.slackConfig,
+			loop:         s.connectors.loop,
 		}
 
 		//Creating Job with all parameters
@@ -201,7 +201,7 @@ func (s *Shaker) loadJobs(jobs jobs, jobFile string) {
 		} else {
 			message := fmt.Sprintf("can't schedule job '%s' from '%s', due: '%s'", job.Name, jobFile, err)
 			s.Log().Error(message)
-			slackSendErrorMessage(s.connectors.slackConfig, "shaker config", message, "", 0)
+			loopSendErrorMessage(s.connectors.loop, "shaker config", message, "", 0)
 		}
 	}
 }
