@@ -117,6 +117,21 @@ func TestLoopSendMessage(t *testing.T) {
 		}
 	})
 
+	t.Run("сохраняет статус и полученную часть ответа при обрыве", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Length", "100")
+			w.WriteHeader(http.StatusBadGateway)
+			w.Write([]byte("upstream unavailable"))
+		}))
+		defer server.Close()
+
+		client := newLoopClient(server.URL, "token", "team", "cron")
+		err := client.postAttachment(loopAttachment{})
+		if err == nil || !strings.Contains(err.Error(), "status 502: upstream unavailable") {
+			t.Fatalf("err = %v", err)
+		}
+	})
+
 	t.Run("без настроенного Loop ничего не отправляет", func(t *testing.T) {
 		loopSendErrorMessage(nil, "job", "text", "", 0)
 	})

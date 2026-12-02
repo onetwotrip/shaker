@@ -90,7 +90,7 @@ func (c *loopClient) request(method string, path string, body interface{}, resul
 
 	respBody, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		return err
+		return fmt.Errorf("%s %s: status %d: %s (reading response: %w)", method, path, resp.StatusCode, respBody, err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		return fmt.Errorf("%s %s: status %d: %s", method, path, resp.StatusCode, respBody)
